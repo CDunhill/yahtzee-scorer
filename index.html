@@ -4,11 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     
+    <!-- iOS Full Screen Meta Tags -->
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-title" content="Yahtzee 2.2">
+    <meta name="apple-mobile-web-app-title" content="Yahtzee">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     
-    <title>Yahtzee 2.2</title>
+    <title>Yahtzee Scorer</title>
     <style>
         :root {
             --primary: #2c3e50;
@@ -17,206 +18,236 @@
             --blue: #2980b9;
             --purple: #8e44ad;
             --bg: #f2f4f6;
-            --par-neg: #e74c3c;
-            --par-pos: #27ae60;
         }
 
         * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
         
         body, html {
-            height: 100%; margin: 0; padding: 0;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            background-color: var(--bg); overflow: hidden;
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg);
+            overflow: hidden;
         }
 
+        /* LAYOUT */
         .screen { display: none; height: 100%; flex-direction: column; }
         .active { display: flex; }
-        .hidden { display: none !important; }
 
-        /* --- SETUP & SCROLL AREAS --- */
+        /* SCROLLABLE CARD AREAS */
         .scroll-area {
-            flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch;
-            padding: 20px; display: flex; justify-content: center; align-items: flex-start; 
+            flex: 1;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start; 
         }
 
         .card {
             background: white; padding: 25px; border-radius: 16px;
             width: 100%; max-width: 400px;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.1); text-align: center;
-            margin-bottom: 40px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1); text-align: center;
+            margin-bottom: 40px; /* Space for scrolling */
         }
 
         h1, h2 { margin-top: 0; color: var(--primary); }
-        
+        h2 { font-size: 1.4rem; margin-bottom: 15px; }
+
+        /* INPUTS */
         input {
-            width: 100%; padding: 12px; margin-bottom: 12px;
+            width: 100%; padding: 15px; margin-bottom: 15px;
             border: 2px solid #ddd; border-radius: 8px;
-            font-size: 1.1rem; text-align: center; background: #fafafa;
+            font-size: 1.1rem; text-align: center;
+            background: #fafafa;
         }
         input:focus { border-color: var(--blue); outline: none; background: #fff; }
-        
-        .input-label { display: block; text-align: left; font-weight: bold; font-size: 0.9rem; color: #666; margin-bottom: 4px; }
 
+        .input-label {
+            display: block; text-align: left; font-weight: bold; margin-bottom: 5px; color: #555; font-size: 0.95rem;
+        }
+
+        /* LOCATION SECTION */
+        .info-box {
+            background: #f8f9fa;
+            border: 1px solid #eee;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .gps-row {
+            display: flex;
+            gap: 10px;
+            margin-top: 5px;
+        }
+
+        .gps-status {
+            font-size: 0.8rem;
+            color: #7f8c8d;
+            margin-top: 5px;
+            min-height: 1.2em;
+        }
+
+        /* BUTTONS */
         .btn-main {
-            width: 100%; padding: 15px; border: none; border-radius: 10px;
+            width: 100%; padding: 18px; border: none; border-radius: 12px;
             background-color: var(--primary); color: white;
-            font-size: 1.1rem; font-weight: bold; cursor: pointer; margin-top: 8px;
-            box-shadow: 0 3px 5px rgba(0,0,0,0.1);
+            font-size: 1.2rem; font-weight: bold; cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin-top: 10px;
         }
         .btn-main:active { transform: scale(0.98); opacity: 0.9; }
         
         .btn-gps {
-            padding: 8px; background: var(--purple); color: white;
-            border: none; border-radius: 6px; font-weight: 600; font-size: 0.9rem;
-            display: flex; align-items: center; justify-content: center; width: 100%;
+            flex: 1;
+            padding: 10px;
+            background: var(--purple);
+            color: white;
+            border: none; border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            display: flex; align-items: center; justify-content: center; gap: 5px;
         }
 
-        /* --- GAME HEADER --- */
+        /* GAME HEADER */
         #game-header {
-            flex: 0 0 auto; background: var(--primary); color: white;
-            padding: 8px 12px; padding-top: max(10px, env(safe-area-inset-top)); 
+            flex: 0 0 auto;
+            background: var(--primary); color: white;
+            padding: 10px 15px;
+            padding-top: max(15px, env(safe-area-inset-top)); 
             display: flex; justify-content: space-between; align-items: center;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.15); z-index: 20;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1); z-index: 20;
         }
 
-        #game-title { font-size: 1.1rem; font-weight: 800; }
+        #game-title { font-size: 1.2rem; font-weight: 800; flex-grow: 1; text-align: center; margin-left: 44px; }
 
-        .header-icon-btn {
-            background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.2);
-            color: white; font-size: 1.2rem; width: 38px; height: 38px;
-            border-radius: 8px; display: flex; align-items: center; justify-content: center;
-            cursor: pointer; position: relative;
+        #fs-btn {
+            background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3);
+            color: white; font-size: 1.4rem; width: 44px; height: 44px;
+            border-radius: 10px; display: flex; align-items: center; justify-content: center;
+            cursor: pointer; transition: background 0.2s;
         }
-        .header-icon-btn:active { background: rgba(255,255,255,0.3); top: 1px; }
 
-        /* --- COMPACT TABLE --- */
+        /* SCORE TABLE */
         #table-area {
             flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; background: white;
         }
-        
-        table { width: 100%; border-collapse: collapse; table-layout: fixed; margin-bottom: 40px;}
+        table { width: 100%; border-collapse: collapse; table-layout: fixed; }
         
         th {
-            background: #f1f2f6; color: #555; text-transform: uppercase;
-            font-size: 0.7rem; padding: 6px 2px;
-            position: sticky; top: 0; border-bottom: 2px solid #ccc; z-index: 10;
+            background: #f8f9fa; color: #555; text-transform: uppercase;
+            font-size: 0.75rem; padding: 8px 2px;
+            position: sticky; top: 0; border-bottom: 2px solid #ddd; z-index: 10;
         }
         
         td {
             border-bottom: 1px solid #eee; border-right: 1px solid #eee;
-            padding: 0; height: 36px;
-            text-align: center; font-size: 1rem;
+            padding: 0; height: 48px; text-align: center; font-size: 1.1rem;
         }
 
         .cat-col {
-            width: 42%; text-align: left; padding-left: 8px;
-            font-weight: 600; font-size: 0.85rem; color: #444;
+            width: 38%; text-align: left; padding-left: 12px;
+            font-weight: 600; font-size: 0.9rem; color: #444;
             background: #fff; position: sticky; left: 0;
             border-right: 2px solid #eee; z-index: 5;
         }
 
-        .score-cell { color: var(--blue); font-weight: 700; }
+        .score-cell { color: var(--blue); font-weight: bold; }
         .score-cell.filled { color: var(--primary); }
-        .score-cell.zero { color: #bdc3c7; }
-        .active-cell { background-color: #fff3cd !important; }
-        
-        .calc-row td { background-color: #fdfdfd; font-size: 0.9rem; color: #555; }
-        .total-row td { background-color: #e8f6f3; font-weight: 800; border-top: 2px solid #ccc; color: var(--primary); }
-        
-        .par-row td { font-size: 0.85rem; font-weight: bold; background-color: #fcfcfc; border-bottom: 2px solid #eee; }
-        .par-pos { color: var(--par-pos); }
-        .par-neg { color: var(--par-neg); }
-        .par-neutral { color: #999; }
+        .active-cell { background-color: #ffeaa7 !important; }
+        .total-row td { background-color: #eef2f3; font-weight: 800; border-top: 2px solid #ccc; }
 
-        .ghost-row td { background-color: #fdf2f2; font-style: italic; color: #7f8c8d; border-top: 2px solid #eee; }
-
-        /* --- FOOTER --- */
+        /* FOOTER */
         #game-footer {
-            flex: 0 0 auto; padding: 10px; background: white;
+            flex: 0 0 auto; padding: 15px; background: white;
             border-top: 1px solid #ddd; padding-bottom: max(15px, env(safe-area-inset-bottom));
-            display: flex; gap: 10px;
         }
 
-        /* --- MODALS (Keypad & Confirm) --- */
-        .modal-backdrop {
+        .hidden { display: none !important; }
+
+        /* KEYPAD */
+        #keypad-backdrop {
             position: fixed; top: 0; left: 0; right: 0; bottom: 0;
-            background: rgba(0,0,0,0.5); z-index: 99; display: none; backdrop-filter: blur(3px);
+            background: rgba(0,0,0,0.4); z-index: 99; display: none; backdrop-filter: blur(2px);
         }
 
-        /* Keypad Panel */
         #keypad-panel {
             position: fixed; bottom: 0; left: 0; right: 0;
             background: #fdfdfd;
-            border-top-left-radius: 16px; border-top-right-radius: 16px;
+            border-top-left-radius: 20px; border-top-right-radius: 20px;
             box-shadow: 0 -10px 40px rgba(0,0,0,0.2); z-index: 100;
-            transform: translateY(100%); transition: transform 0.2s ease-out;
-            padding-bottom: max(15px, env(safe-area-inset-bottom));
+            transform: translateY(100%);
+            transition: transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            padding-bottom: max(20px, env(safe-area-inset-bottom));
         }
         #keypad-panel.open { transform: translateY(0); }
 
-        /* Confirmation Modal */
-        #confirm-modal {
-            position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
-            background: white; padding: 25px; border-radius: 15px; width: 85%; max-width: 320px;
-            z-index: 101; display: none; text-align: center;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        .kp-header {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 15px 20px; border-bottom: 1px solid #eee;
         }
-        
-        .kp-header { display: flex; justify-content: space-between; padding: 10px 20px; border-bottom: 1px solid #eee; color: #888; font-size: 0.9rem; }
-        .kp-preview { font-size: 1.4rem; font-weight: bold; color: var(--blue); }
-        .kp-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 10px; }
-        
-        .kbtn {
-            background: white; border: 1px solid #e0e0e0; border-radius: 8px;
-            height: 55px; font-size: 1.5rem; font-weight: 600; color: var(--primary);
-            box-shadow: 0 2px 0 #dcdcdc;
-        }
-        .kbtn:active { background-color: #ecf0f1; transform: translateY(2px); box-shadow: none; }
-        .kbtn.x-btn { background: #ffecec; color: var(--accent); border-color: #ffcccc; box-shadow: 0 2px 0 #ffb3b3; }
-        .kbtn.ok-btn { background: #e8f8f5; color: var(--green); border-color: #c3e8de; box-shadow: 0 2px 0 #a9dfbf; font-size: 1.1rem; }
+        .kp-preview { font-size: 1.5rem; font-weight: bold; color: var(--blue); }
 
-        .modal-btn-row { display: flex; gap: 10px; margin-top: 20px; }
-        .modal-btn { flex: 1; padding: 12px; border-radius: 8px; border: none; font-weight: bold; font-size: 1rem; }
-        .btn-cancel { background: #ecf0f1; color: #333; }
-        .btn-confirm { background: var(--green); color: white; }
+        .kp-grid {
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 15px;
+        }
+
+        .kbtn {
+            background: white; border: 1px solid #e0e0e0; border-radius: 12px;
+            height: 60px; font-size: 1.6rem; font-weight: 600; color: var(--primary);
+            box-shadow: 0 3px 0 #dcdcdc; transition: all 0.05s;
+        }
+        .kbtn:active, .kbtn.pressed { background-color: #ecf0f1; transform: translateY(3px); box-shadow: 0 0 0 transparent; }
+        .kbtn.x-btn { background: #ffecec; color: var(--accent); border-color: #ffcccc; box-shadow: 0 3px 0 #ffb3b3; }
+        .kbtn.ok-btn { background: #e8f8f5; color: var(--green); border-color: #c3e8de; box-shadow: 0 3px 0 #a9dfbf; font-size: 1.2rem; }
 
     </style>
 </head>
 <body>
 
-    <!-- SCREEN 1: SETUP -->
+    <!-- SCREEN 1: SETUP (Count) -->
     <div id="setup-screen" class="screen active">
         <div class="scroll-area">
             <div class="card">
-                <h1>Yahtzee 2.2</h1>
-                <p style="color:#888; font-size:0.85rem; margin-bottom:20px;">
+                <h1>Yahtzee Setup</h1>
+                <p style="color:#7f8c8d; font-size:0.9rem; margin-bottom:25px;">
                     Tap "Share" > "Add to Home Screen" on iPhone for full screen.
                 </p>
-                <label class="input-label">Players</label>
+                <label class="input-label">Number of players:</label>
                 <input type="number" id="num-players" inputmode="numeric" min="1" max="6" value="2">
                 <button class="btn-main" onclick="goToNames()">Next</button>
             </div>
         </div>
     </div>
 
-    <!-- SCREEN 2: DETAILS -->
+    <!-- SCREEN 2: DETAILS (Location, Email, Names) -->
     <div id="names-screen" class="screen">
         <div class="scroll-area">
             <div class="card">
                 <h2>Game Details</h2>
                 
-                <label class="input-label">Email Results To</label>
-                <input type="email" id="target-email" placeholder="email@example.com" autocapitalize="off">
+                <!-- Info Section -->
+                <div class="info-box">
+                    <!-- Email Input -->
+                    <label class="input-label">Email Results To:</label>
+                    <input type="email" id="target-email" placeholder="example@gmail.com" autocapitalize="off">
 
-                <label class="input-label">Location</label>
-                <input type="text" id="loc-name" placeholder="e.g. The Pub">
-                
-                <button class="btn-gps" onclick="getGPS()" style="margin-bottom:20px;">
-                    <span>📍 Use GPS</span>
-                </button>
-                <div id="gps-result" style="display:none;"></div>
+                    <!-- Location Input -->
+                    <label class="input-label">Location Name:</label>
+                    <input type="text" id="loc-name" placeholder="(e.g. The Pub)" style="margin-bottom:5px;">
+                    
+                    <div class="gps-row">
+                        <button class="btn-gps" onclick="getGPS()">
+                            <span>📍</span> Capture GPS
+                        </button>
+                    </div>
+                    <div id="gps-result" class="gps-status">GPS not captured</div>
+                </div>
 
-                <h2>Initials</h2>
+                <h2>Player Initials</h2>
                 <div id="names-container"></div>
                 
                 <button class="btn-main" onclick="startGame()" style="background-color:var(--green)">Start Game</button>
@@ -227,347 +258,283 @@
     <!-- SCREEN 3: GAME BOARD -->
     <div id="game-screen" class="screen">
         <div id="game-header">
-            <button class="header-icon-btn" onclick="handleFullScreenClick()">⛶</button>
+            <div style="width:44px;"></div>
             <div id="game-title">YAHTZEE</div>
-            <!-- Finish Button -->
-            <button class="header-icon-btn" onclick="openFinishModal()" style="background:var(--green); border-color:var(--green);">✓</button>
+            <button id="fs-btn" onclick="handleFullScreenClick()">⛶</button>
         </div>
         
         <div id="table-area">
             <table id="score-table"></table>
         </div>
 
-        <div id="game-footer" class="hidden">
-            <button class="btn-main" onclick="quickRestart()" style="background:var(--blue); margin:0;">Quick Restart</button>
-            <button class="btn-main" onclick="fullReset()" style="background:#7f8c8d; margin:0;">Full Reset</button>
+        <div id="game-footer">
+            <button id="btn-finish" class="btn-main" onclick="finishGame()" style="background-color:var(--blue)">Finish & Email</button>
+            <button id="btn-restart" class="btn-main hidden" onclick="resetGame()" style="background-color:var(--green)">Start New Game</button>
         </div>
     </div>
 
-    <!-- CONFIRMATION MODAL -->
-    <div id="confirm-backdrop" class="modal-backdrop"></div>
-    <div id="confirm-modal">
-        <h3>Finish Game?</h3>
-        <p style="color:#666; margin-bottom:10px;">This will lock scores and prepare the email.</p>
-        <div class="modal-btn-row">
-            <button class="modal-btn btn-cancel" onclick="closeFinishModal()">Cancel</button>
-            <button class="modal-btn btn-confirm" onclick="finalizeGame()">Yes, Finish</button>
-        </div>
-    </div>
-
-    <!-- KEYPAD MODAL -->
-    <div id="keypad-backdrop" class="modal-backdrop" onclick="closeKeypad()"></div>
+    <!-- KEYPAD -->
+    <div id="keypad-backdrop" onclick="closeKeypad()"></div>
     <div id="keypad-panel">
         <div class="kp-header">
-            <span id="kp-info">Player - Category</span>
-            <span id="kp-preview" class="kp-preview"></span>
+            <div style="font-size:0.9rem; color:#888;" id="kp-info">Player - Category</div>
+            <div class="kp-preview" id="kp-preview"></div>
         </div>
         <div class="kp-grid">
-            <button class="kbtn" onclick="pk(1)">1</button>
-            <button class="kbtn" onclick="pk(2)">2</button>
-            <button class="kbtn" onclick="pk(3)">3</button>
-            <button class="kbtn" onclick="pk(4)">4</button>
-            <button class="kbtn" onclick="pk(5)">5</button>
-            <button class="kbtn" onclick="pk(6)">6</button>
-            <button class="kbtn" onclick="pk(7)">7</button>
-            <button class="kbtn" onclick="pk(8)">8</button>
-            <button class="kbtn" onclick="pk(9)">9</button>
-            <button class="kbtn x-btn" onclick="pX()">X</button>
-            <button class="kbtn" onclick="pk(0)">0</button>
-            <button class="kbtn ok-btn" onclick="pEnt()">ENTER</button>
+            <button class="kbtn" onclick="pressKey(1, this)">1</button>
+            <button class="kbtn" onclick="pressKey(2, this)">2</button>
+            <button class="kbtn" onclick="pressKey(3, this)">3</button>
+            <button class="kbtn" onclick="pressKey(4, this)">4</button>
+            <button class="kbtn" onclick="pressKey(5, this)">5</button>
+            <button class="kbtn" onclick="pressKey(6, this)">6</button>
+            <button class="kbtn" onclick="pressKey(7, this)">7</button>
+            <button class="kbtn" onclick="pressKey(8, this)">8</button>
+            <button class="kbtn" onclick="pressKey(9, this)">9</button>
+            <button class="kbtn x-btn" onclick="pressX(this)">X</button>
+            <button class="kbtn" onclick="pressKey(0, this)">0</button>
+            <button class="kbtn ok-btn" onclick="pressEnter(this)">ENTER</button>
         </div>
     </div>
 
 <script>
-    // --- DATA ---
+    // --- STATE ---
     let players = [], scores = {}, activePid = null, activeCat = null, buffer = "";
-    let gameInfo = { startTime: null, locationName: "", targetEmail: "", coords: null };
-
-    // CATEGORY DEFINITIONS
-    const cats = [
-        // Upper
-        {id:'ones', name:'Ones', par:3}, 
-        {id:'twos', name:'Twos', par:6}, 
-        {id:'threes', name:'Threes', par:9},
-        {id:'fours', name:'Fours', par:12}, 
-        {id:'fives', name:'Fives', par:15}, 
-        {id:'sixes', name:'Sixes', par:18},
-        
-        // Calculations
-        {id:'sum', name:'Sum (No Bonus)', type:'calc', cls:'calc-row'},
-        {id:'par', name:'Score vs Par', type:'calc', cls:'par-row'},
-        {id:'bonus', name:'Bonus (63+)', type:'calc', cls:'calc-row'},
-        {id:'upperTot', name:'Upper Total', type:'calc', cls:'total-row'},
-        
-        // Lower (Reordered: Chance first)
-        {id:'tok', name:'3 of Kind'}, 
-        {id:'fok', name:'4 of Kind'}, 
-        {id:'fh', name:'Full House'},
-        {id:'ss', name:'Short Straight'},
-        {id:'ls', name:'Long Straight'},
-        {id:'c', name:'Chance'},
-        {id:'y', name:'Yahtzee'},
-        
-        // Lower Total & Grand Total
-        {id:'lowerTot', name:'Lower Total', type:'calc', cls:'total-row'},
-        {id:'total', name:'GRAND TOTAL', type:'calc', cls:'total-row'},
-        
-        // Ghost (Does not affect score)
-        {id:'ghost', name:'Ghost Ytz', cls:'ghost-row'} 
-    ];
-
-    window.onload = () => {
-        if(localStorage.getItem('yz_email')) document.getElementById('target-email').value = localStorage.getItem('yz_email');
+    
+    // Game Meta Data
+    let gameInfo = {
+        startTime: null,
+        locationName: "",
+        targetEmail: "",
+        coords: null
     };
 
-    // --- NAVIGATION ---
+    const cats = [
+        {id:'ones',name:'Ones'}, {id:'twos',name:'Twos'}, {id:'threes',name:'Threes'},
+        {id:'fours',name:'Fours'}, {id:'fives',name:'Fives'}, {id:'sixes',name:'Sixes'},
+        {id:'sub',name:'Subtotal',calc:true}, {id:'bonus',name:'Bonus (63+)',calc:true},
+        {id:'tok',name:'3 of Kind'}, {id:'fok',name:'4 of Kind'}, {id:'fh',name:'Full House'},
+        {id:'ss',name:'Sm. Straight'}, {id:'ls',name:'Lg. Straight'}, {id:'y',name:'Yahtzee'},
+        {id:'c',name:'Chance'}, {id:'tot',name:'TOTAL',calc:true}
+    ];
+
+    // --- INITIALIZATION ---
+    window.onload = function() {
+        // Load saved email if it exists
+        const savedEmail = localStorage.getItem('yahtzee_email');
+        if(savedEmail) {
+            document.getElementById('target-email').value = savedEmail;
+        }
+    };
+
+    // --- SETUP FLOW ---
     function goToNames() {
         const num = document.getElementById('num-players').value;
-        const c = document.getElementById('names-container');
-        c.innerHTML = "";
-        for(let i=0; i<num; i++) c.innerHTML += `<input id="p${i}" placeholder="P${i+1}" maxlength="3" autocapitalize="characters">`;
-        showScreen('names-screen');
+        const cont = document.getElementById('names-container');
+        cont.innerHTML = "";
+        for(let i=0; i<num; i++) cont.innerHTML += `<input id="p${i}" placeholder="Player ${i+1}" maxlength="3" autocapitalize="characters">`;
+        document.getElementById('setup-screen').classList.remove('active');
+        document.getElementById('names-screen').classList.add('active');
+    }
+
+    // --- GPS LOGIC ---
+    function getGPS() {
+        const statusDiv = document.getElementById('gps-result');
+        statusDiv.innerText = "Locating...";
+        
+        if (!navigator.geolocation) {
+            statusDiv.innerText = "GPS not supported";
+            return;
+        }
+
+        navigator.geolocation.getCurrentPosition(
+            (position) => {
+                const lat = position.coords.latitude.toFixed(5);
+                const lon = position.coords.longitude.toFixed(5);
+                gameInfo.coords = { lat: lat, lon: lon };
+                statusDiv.innerText = `✓ Found: ${lat}, ${lon}`;
+                statusDiv.style.color = "var(--green)";
+            },
+            (error) => {
+                statusDiv.innerText = "❌ Permission denied or error";
+                statusDiv.style.color = "var(--accent)";
+            }
+        );
     }
 
     function startGame() {
+        // 1. Capture Time
         gameInfo.startTime = new Date();
-        const email = document.getElementById('target-email').value.trim();
-        if(email) localStorage.setItem('yz_email', email);
-        gameInfo.targetEmail = email;
-        gameInfo.locationName = document.getElementById('loc-name').value.trim();
-
-        if(document.getElementById('names-screen').classList.contains('active')) {
-            const num = document.getElementById('num-players').value;
-            players = [];
-            for(let i=0; i<num; i++) {
-                players.push({ id:i, name: document.getElementById(`p${i}`).value.trim() || `P${i+1}` });
-            }
+        
+        // 2. Capture & Save Email
+        const emailInput = document.getElementById('target-email').value.trim();
+        gameInfo.targetEmail = emailInput;
+        if(emailInput) {
+            localStorage.setItem('yahtzee_email', emailInput);
         }
         
-        scores = {};
-        players.forEach(p => scores[p.id] = {});
+        // 3. Capture Location Name
+        gameInfo.locationName = document.getElementById('loc-name').value.trim();
 
-        document.getElementById('game-footer').classList.add('hidden');
+        // 4. Setup Players
+        const num = document.getElementById('num-players').value;
+        players = []; scores = {};
+        for(let i=0; i<num; i++){
+            let nm = document.getElementById(`p${i}`).value.trim() || `P${i+1}`;
+            players.push({ id: i, name: nm });
+            scores[i] = {};
+        }
+
         renderTable();
-        showScreen('game-screen');
+        document.getElementById('names-screen').classList.remove('active');
+        document.getElementById('game-screen').classList.add('active');
     }
 
-    // --- TABLE RENDERING ---
+    // --- RESET / NEW GAME LOGIC ---
+    function resetGame() {
+        // 1. Reset Data
+        players = [];
+        scores = {};
+        // Note: We keep targetEmail stored in the input field for convenience
+        gameInfo.startTime = null;
+        gameInfo.locationName = "";
+        gameInfo.coords = null;
+        
+        // 2. Clear Setup Inputs (Except Email)
+        document.getElementById('loc-name').value = "";
+        document.getElementById('gps-result').innerText = "GPS not captured";
+        document.getElementById('gps-result').style.color = "#7f8c8d";
+        document.getElementById('names-container').innerHTML = "";
+        
+        // 3. Reset Buttons
+        document.getElementById('btn-finish').classList.remove('hidden');
+        document.getElementById('btn-restart').classList.add('hidden');
+
+        // 4. Navigate to Start
+        document.getElementById('game-screen').classList.remove('active');
+        document.getElementById('setup-screen').classList.add('active');
+    }
+
+    // --- FULL SCREEN HELP ---
+    function handleFullScreenClick() {
+        if (/iPhone|iPad|iPod/.test(navigator.userAgent)) {
+            alert("iOS LIMITATION:\n\nButtons cannot trigger full screen on iPhone.\n\nPlease tap 'Share' > 'Add to Home Screen'.");
+            return;
+        }
+        if (!document.fullscreenElement) {
+            document.documentElement.requestFullscreen().catch(e => alert("Full screen blocked by browser."));
+        } else {
+            document.exitFullscreen();
+        }
+    }
+
+    // --- TABLE LOGIC ---
     function renderTable() {
-        const t = document.getElementById('score-table');
+        const tbl = document.getElementById('score-table');
         let h = `<thead><tr><th style="z-index:11; background:#fff;"></th>`;
         players.forEach(p => h += `<th>${p.name}</th>`);
         h += `</tr></thead><tbody>`;
 
         cats.forEach(c => {
-            let trClass = c.cls || '';
-            h += `<tr class="${trClass}"><td class="cat-col">${c.name}</td>`;
-            
+            let rowCls = c.calc ? 'total-row' : '';
+            h += `<tr class="${rowCls}"><td class="cat-col">${c.name}</td>`;
             players.forEach(p => {
-                if(c.type === 'calc') {
-                    // Calculated Values
-                    let val = calcValue(p.id, c.id);
-                    let display = val;
-                    let styleClass = "";
-                    
-                    if(c.id === 'par') {
-                        if(val > 0) { display = `+${val}`; styleClass="par-pos"; }
-                        else if(val < 0) { display = `${val}`; styleClass="par-neg"; }
-                        else { display = "E"; styleClass="par-neutral"; }
-                    }
-                    
-                    h += `<td class="${styleClass}">${display}</td>`;
+                if(c.calc) {
+                    h += `<td>${calculate(p.id, c.id)}</td>`;
                 } else {
-                    // Input Values
-                    let raw = scores[p.id][c.id];
-                    let display = "";
-                    let cellCls = "score-cell";
-                    
-                    if (raw !== undefined && raw !== null) {
-                        if (raw === 0) {
-                            display = "/"; 
-                            cellCls += " zero";
-                        } else {
-                            display = raw;
-                            cellCls += " filled";
-                        }
-                    }
-                    
-                    if(activePid===p.id && activeCat===c.id) cellCls += " active-cell";
-                    
-                    h += `<td class="${cellCls}" onclick="openKeypad(${p.id}, '${c.id}')">${display}</td>`;
+                    let v = scores[p.id][c.id];
+                    let d = (v!==undefined && v!==null) ? v : "";
+                    let f = d!=="" ? "filled" : "";
+                    let a = (activePid===p.id && activeCat===c.id) ? "active-cell" : "";
+                    h += `<td class="score-cell ${f} ${a}" onclick="openKeypad(${p.id}, '${c.id}')">${d}</td>`;
                 }
             });
             h += `</tr>`;
         });
         h += `</tbody>`;
-        t.innerHTML = h;
+        tbl.innerHTML = h;
     }
 
-    // --- CALCULATIONS ---
-    function calcValue(pid, catId) {
+    function calculate(pid, cid) {
         let s = scores[pid];
-        
-        const v = (id) => (s[id] !== undefined ? s[id] : 0);
-        const has = (id) => (s[id] !== undefined);
-
-        let upperSum = v('ones')+v('twos')+v('threes')+v('fours')+v('fives')+v('sixes');
-        
-        if (catId === 'sum') return upperSum;
-        
-        if (catId === 'par') {
-            let runningPar = 0;
-            if(has('ones')) runningPar += (v('ones') - 3);
-            if(has('twos')) runningPar += (v('twos') - 6);
-            if(has('threes')) runningPar += (v('threes') - 9);
-            if(has('fours')) runningPar += (v('fours') - 12);
-            if(has('fives')) runningPar += (v('fives') - 15);
-            if(has('sixes')) runningPar += (v('sixes') - 18);
-            return runningPar;
-        }
-
-        let bonus = upperSum >= 63 ? 35 : 0;
-        if (catId === 'bonus') return bonus;
-        if (catId === 'upperTot') return upperSum + bonus;
-
-        // Lower Section Sum
-        let lower = v('tok')+v('fok')+v('fh')+v('ss')+v('ls')+v('c')+v('y');
-        
-        if (catId === 'lowerTot') return lower;
-
-        if (catId === 'total') {
-            return upperSum + bonus + lower;
-        }
-        return 0;
+        let u = (s.ones||0)+(s.twos||0)+(s.threes||0)+(s.fours||0)+(s.fives||0)+(s.sixes||0);
+        if(cid==='sub') return u;
+        let b = u>=63?35:0;
+        if(cid==='bonus') return b;
+        let l = (s.tok||0)+(s.fok||0)+(s.fh||0)+(s.ss||0)+(s.ls||0)+(s.y||0)+(s.c||0);
+        return u+b+l;
     }
 
     // --- KEYPAD ---
     function openKeypad(pid, cid) {
         activePid=pid; activeCat=cid; buffer="";
-        renderTable(); 
+        renderTable();
         let pName = players.find(p=>p.id===pid).name;
         let cName = cats.find(c=>c.id===cid).name;
         document.getElementById('kp-info').innerText = `${pName}: ${cName}`;
-        document.getElementById('kp-preview').innerText = "";
+        document.getElementById('kp-preview').innerText = "Enter";
         document.getElementById('keypad-backdrop').style.display='block';
-        setTimeout(()=>document.getElementById('keypad-panel').classList.add('open'), 10);
+        setTimeout(()=>document.getElementById('keypad-panel').classList.add('open'),10);
     }
-
     function closeKeypad() {
         document.getElementById('keypad-panel').classList.remove('open');
-        setTimeout(()=>document.getElementById('keypad-backdrop').style.display='none', 200);
+        setTimeout(()=>document.getElementById('keypad-backdrop').style.display='none',250);
         activePid=null; activeCat=null; renderTable();
     }
+    function pressKey(num, el) { animate(el); if(buffer.length<3){buffer+=num; document.getElementById('kp-preview').innerText=buffer;} }
+    function pressX(el) { animate(el); if(buffer.length>0){buffer=""; document.getElementById('kp-preview').innerText="Cleared";} else {buffer="0"; document.getElementById('kp-preview').innerText="X (0)";} }
+    function pressEnter(el) { animate(el); let val=(buffer==="X (0)" || buffer==="")?0:parseInt(buffer); scores[activePid][activeCat]=val; closeKeypad(); renderTable(); }
+    function animate(el) { if(navigator.vibrate) navigator.vibrate(10); el.classList.add('pressed'); setTimeout(()=>el.classList.remove('pressed'),100); }
 
-    function pk(n) { 
-        if(buffer.length<3) { buffer+=n; updatePreview(buffer); } 
-    }
-    function pX() { 
-        if(buffer.length > 0) { buffer=""; updatePreview("Cleared"); }
-        else { buffer="0"; updatePreview("/"); }
-    }
-    function pEnt() {
-        let val = (buffer==="/" || buffer==="0") ? 0 : parseInt(buffer || "0");
-        scores[activePid][activeCat] = val;
-        closeKeypad();
-    }
-    function updatePreview(txt) { document.getElementById('kp-preview').innerText = txt; }
-
-    // --- FINISH ACTIONS (Custom Modal) ---
-    function openFinishModal() {
-        document.getElementById('confirm-backdrop').style.display = 'block';
-        document.getElementById('confirm-modal').style.display = 'block';
-    }
-
-    function closeFinishModal() {
-        document.getElementById('confirm-backdrop').style.display = 'none';
-        document.getElementById('confirm-modal').style.display = 'none';
-    }
-
-    function finalizeGame() {
-        closeFinishModal();
-        sendEmail();
-        document.getElementById('game-footer').classList.remove('hidden');
-        // Auto scroll to bottom
-        setTimeout(() => {
-            const area = document.getElementById('table-area');
-            area.scrollTop = area.scrollHeight;
-        }, 100);
-    }
-
-    function sendEmail() {
-        // Date formatting
-        let dateObj = gameInfo.startTime || new Date();
-        let dateStr = dateObj.toLocaleString('en-GB', { 
-            weekday: 'short', year: '2-digit', month: 'short', day: 'numeric', 
-            hour: '2-digit', minute: '2-digit' 
-        });
-        
-        // Subject Construction
-        let subject = "Yahtzee";
-        if (gameInfo.locationName) {
-            subject += `: ${gameInfo.locationName} - ${dateStr}`;
-        } else {
-            subject += ` - ${dateStr}`;
+    // --- EMAIL LOGIC ---
+    function finishGame() {
+        // 1. Format Date/Time
+        let dateStr = "Unknown Date";
+        if(gameInfo.startTime) {
+            dateStr = gameInfo.startTime.toLocaleString('en-GB', { 
+                weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', 
+                hour: '2-digit', minute: '2-digit' 
+            });
         }
 
-        // Body Construction
-        let body = `YAHTZEE REPORT\n${dateStr}\n`;
-        if(gameInfo.locationName) body += `Loc: ${gameInfo.locationName}\n`;
-        if(gameInfo.coords) body += `Map: https://maps.google.com/?q=${gameInfo.coords.lat},${gameInfo.coords.lon}\n`;
+        // 2. Build Header
+        let body = "🎲 YAHTZEE GAME REPORT 🎲\n\n";
+        body += `📅 Date: ${dateStr}\n`;
         
-        body += "\n--- SCORES ---\n";
+        if(gameInfo.locationName) {
+            body += `📍 Location: ${gameInfo.locationName}\n`;
+        }
         
-        let winner = {n:'', s:-1};
-        players.forEach(p => {
-            let tot = calcValue(p.id, 'total');
-            body += `${p.name}: ${tot}\n`;
-            if(tot > winner.s) winner = {n:p.name, s:tot};
+        if(gameInfo.coords) {
+            body += `🗺 Map: https://maps.google.com/?q=${gameInfo.coords.lat},${gameInfo.coords.lon}\n`;
+        }
+
+        body += "\n------------------\n";
+
+        // 3. Calculate Winner
+        let win = {n:'',s:-1};
+        players.forEach(p=>{
+            let t = calculate(p.id,'tot');
+            body+=`${p.name}: ${t}\n`;
+            if(t>win.s) win={n:p.name,s:t};
         });
-        body += `\nWINNER: ${winner.n}\n\n`;
+        body += `\n🏆 WINNER: ${win.n} (${win.s})\n`;
+        body += "------------------\n\n";
 
-        players.forEach(p => {
-            body += `[ ${p.name} ]\n`;
-            cats.forEach(c => {
-                if(c.type !== 'calc') {
-                    let v = scores[p.id][c.id];
-                    let disp = (v===0) ? "/" : (v || "-");
-                    body += `${c.name}: ${disp}\n`;
-                }
-            });
-            body += `TOTAL: ${calcValue(p.id, 'total')}\n\n`;
+        // 4. Detailed Scores
+        players.forEach(p=>{
+            body+=`[ ${p.name} ]\n`;
+            cats.forEach(c=>{ if(!c.calc) body+=`${c.name}: ${scores[p.id][c.id]===undefined?'-':scores[p.id][c.id]}\n`; });
+            body+=`TOTAL: ${calculate(p.id,'tot')}\n\n`;
         });
 
-        window.location.href = `mailto:${gameInfo.targetEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-    }
+        // 5. Open Mail Client (Using entered email or blank)
+        const emailTo = gameInfo.targetEmail || "";
+        const subject = `Yahtzee - ${dateStr}`;
+        window.location.href=`mailto:${emailTo}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 
-    function quickRestart() { startGame(); }
-
-    function fullReset() {
-        showScreen('setup-screen');
-        document.getElementById('names-container').innerHTML = '';
-        document.getElementById('loc-name').value = '';
-    }
-
-    // --- UTILS ---
-    function showScreen(id) {
-        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-        document.getElementById(id).classList.add('active');
-    }
-
-    function getGPS() {
-        if(!navigator.geolocation) return;
-        navigator.geolocation.getCurrentPosition(pos => {
-            gameInfo.coords = { lat: pos.coords.latitude.toFixed(5), lon: pos.coords.longitude.toFixed(5) };
-            document.getElementById('gps-result').innerText = "✓ Location captured";
-            document.getElementById('gps-result').style.display = "block";
-            document.getElementById('gps-result').style.color = "green";
-        });
-    }
-
-    function handleFullScreenClick() {
-        if (/iPhone|iPad/.test(navigator.userAgent)) alert("Use 'Add to Home Screen' for Full Screen.");
-        else if (!document.fullscreenElement) document.documentElement.requestFullscreen();
-        else document.exitFullscreen();
+        // 6. SWAP BUTTONS (Show Reset Option)
+        document.getElementById('btn-finish').classList.add('hidden');
+        document.getElementById('btn-restart').classList.remove('hidden');
     }
 </script>
 </body>
